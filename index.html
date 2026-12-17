@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Heads Up: try the ride</title>
+<meta name="claude:search" content="A clickable phone prototype of Heads Up, a concept feature for a transit app, starting from a lock-screen push notification. You play a rider on a train whose bus has changed, pick a destination and urgency, then choose one offered option or leave it. Committing shows the held bus, shared van or ride, credits and partner vouchers, with a celebratory voucher pop-up. Map-and-sheet transit app look that follows the phone’s light or dark mode.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+  --font:"Inter",-apple-system,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  /* page around the phone */
+  --page:#E7E9EC; --page-ink:#1D2126; --page-muted:#5A616B; --frame:#0A0A0A;
+  /* app, light */
+  --map:#E8EBEE; --street:#FFFFFF; --street2:#F6F7F8; --park:#CFE3C8; --map-label:#2B3138;
+  --sheet:#F2F3F5; --card:#FFFFFF; --row:#F0F1F3; --line:#D3D7DC; --line2:#E1E4E8;
+  --ink:#111418; --muted:#5D646E; --faint:#7A818B; --handle:#B9BEC5;
+  --soft:#EEF0F3; --soft2:#E6E9ED; --search:#FFFFFF; --search-ink:#6B727C;
+  --tabbar:rgba(255,255,255,.94); --tab-on:#E8EAED; --status-ink:#111418;
+  --bus:#FFC72C; --bus-ink:#111111; --orange:#ED8B00; --blue:#1F7AE0; --green:#1F9D63;
+  --head-van:#B9CBE3; --head-van-ink:#111; --head-ride:#DDE1E6; --head-ride-ink:#111; --head-wait:#C9CED5; --head-wait-ink:#111;
+  --time-bg:#E3EEFC; --time-ink:#1458A8; --lost-bg:#FCEBD8; --lost-ink:#8A4A05;
+  --note-bg:#E3EEFC; --note-ink:#173E6E; --seg-on:#111418; --seg-on-ink:#FFFFFF;
+  --ic-cup:#B5650A; --ic-card:#1F6FD1; --ic-tag:#1E8A57; --ic-warm:#C2452D; --ic-ride:#6B4BC4; --ic-seat:#1F6FD1; --ic-clock:#4A5361;
+  --overlay:#F6F7F9; --scene:#E9ECF0; --scrim:rgba(15,18,22,.45); --modal:#FFFFFF; --ticket:#FFF8E4; --ticket-line:#E8C766;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --page:#121417; --page-ink:#E8EAED; --page-muted:#9AA1AB; --frame:#2A2D32;
+    --map:#1F2227; --street:#30343B; --street2:#2A2E34; --park:#3B4A3B; --map-label:#E6E8EB;
+    --sheet:#3B4048; --card:#000000; --row:#1D2025; --line:#565C66; --line2:#4A5058;
+    --ink:#FFFFFF; --muted:#B5BAC2; --faint:#8B929C; --handle:#6D737C;
+    --soft:#23272D; --soft2:#2F343B; --search:#000000; --search-ink:#9097A1;
+    --tabbar:rgba(58,62,69,.94); --tab-on:#23262B; --status-ink:#FFFFFF;
+    --blue:#3E9BFF; --green:#3FB27F;
+    --head-van:#8FA9C9; --head-van-ink:#111; --head-ride:#2B2F35; --head-ride-ink:#fff; --head-wait:#4A5058; --head-wait-ink:#fff;
+    --time-bg:#1B2A3D; --time-ink:#9CCBFF; --lost-bg:#33261A; --lost-ink:#FFC98A;
+    --note-bg:#1B2A3D; --note-ink:#CFE5FF; --seg-on:#FFFFFF; --seg-on-ink:#000000;
+    --ic-cup:#FFC98A; --ic-card:#9CCBFF; --ic-tag:#8FE0B5; --ic-warm:#FFB4A2; --ic-ride:#C9B6FF; --ic-seat:#9CCBFF; --ic-clock:#E6E8EB;
+    --overlay:#16191D; --scene:#22262C; --scrim:rgba(0,0,0,.6); --modal:#1E2228; --ticket:#2A2618; --ticket-line:#6B5B2E;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#121417; --page-ink:#E8EAED; --page-muted:#9AA1AB; --frame:#2A2D32;
+  --map:#1F2227; --street:#30343B; --street2:#2A2E34; --park:#3B4A3B; --map-label:#E6E8EB;
+  --sheet:#3B4048; --card:#000000; --row:#1D2025; --line:#565C66; --line2:#4A5058;
+  --ink:#FFFFFF; --muted:#B5BAC2; --faint:#8B929C; --handle:#6D737C;
+  --soft:#23272D; --soft2:#2F343B; --search:#000000; --search-ink:#9097A1;
+  --tabbar:rgba(58,62,69,.94); --tab-on:#23262B; --status-ink:#FFFFFF;
+  --blue:#3E9BFF; --green:#3FB27F;
+  --head-van:#8FA9C9; --head-van-ink:#111; --head-ride:#2B2F35; --head-ride-ink:#fff; --head-wait:#4A5058; --head-wait-ink:#fff;
+  --time-bg:#1B2A3D; --time-ink:#9CCBFF; --lost-bg:#33261A; --lost-ink:#FFC98A;
+  --note-bg:#1B2A3D; --note-ink:#CFE5FF; --seg-on:#FFFFFF; --seg-on-ink:#000000;
+  --ic-cup:#FFC98A; --ic-card:#9CCBFF; --ic-tag:#8FE0B5; --ic-warm:#FFB4A2; --ic-ride:#C9B6FF; --ic-seat:#9CCBFF; --ic-clock:#E6E8EB;
+  --overlay:#16191D; --scene:#22262C; --scrim:rgba(0,0,0,.6); --modal:#1E2228; --ticket:#2A2618; --ticket-line:#6B5B2E;
+}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--page);color:var(--page-ink);font-family:var(--font);display:flex;align-items:center;justify-content:center;gap:48px;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+.aside{max-width:300px}
+.aside h1{font-size:28px;line-height:1.15;margin:0 0 12px;font-weight:800;letter-spacing:-.01em}
+.aside p{font-size:15px;line-height:1.5;color:var(--page-muted);margin:0 0 10px}
+
+.phone{position:relative;width:390px;height:min(844px,calc(100% - 32px));border-radius:52px;border:10px solid var(--frame);background:var(--map);overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.45);color:var(--ink);flex:none}
+@media (max-width:760px){
+  body{display:block}
+  .aside{display:none}
+  .phone{width:100%;height:100%;border:0;border-radius:0;box-shadow:none}
+}
+
+.status{position:absolute;top:0;left:0;right:0;height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 34px;font-weight:600;font-size:15px;z-index:6;pointer-events:none;color:var(--status-ink)}
+.status .icons{display:flex;gap:6px;align-items:center}
+.batt{border:1.5px solid currentColor;border-radius:5px;font-size:11px;padding:0 4px;font-weight:700}
+@media (max-width:760px){ .status{display:none} }
+
+.map{position:absolute;inset:0 0 auto 0;height:60%}
+.map svg{width:100%;height:100%;display:block}
+.map text{fill:var(--map-label);font-family:var(--font)}
+.map #trainLabel{fill:var(--blue)}
+.search{position:absolute;top:56px;left:16px;right:16px;height:46px;border-radius:12px;background:var(--search);border:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--search-ink);font-size:17px;z-index:2}
+@media (max-width:760px){ .search{top:12px} }
+.locate{position:absolute;top:112px;right:18px;width:50px;height:50px;border-radius:50%;background:var(--search);border:1px solid var(--line);display:grid;place-items:center;z-index:2;color:var(--blue)}
+@media (max-width:760px){ .locate{top:68px} }
+.train-dot{transition:transform 1.2s ease}
+
+.sheet{position:absolute;left:0;right:0;bottom:0;top:44%;background:var(--sheet);border-radius:28px 28px 0 0;z-index:3;display:flex;flex-direction:column;transition:top .45s cubic-bezier(.2,.8,.2,1);box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+.sheet.tall{top:12%}
+.sheet.full{top:56px}
+@media (max-width:760px){ .sheet.full{top:12px} .sheet.tall{top:9%} }
+.handle{width:40px;height:5px;border-radius:3px;background:var(--handle);margin:9px auto 0;flex:none}
+.sheet-body{flex:1;overflow-y:auto;padding:14px 18px 120px;-webkit-overflow-scrolling:touch}
+.sheet-title{display:flex;align-items:center;gap:12px;margin:2px 0 14px}
+.sheet-title h2{font-size:26px;font-weight:700;margin:0;letter-spacing:-.01em}
+.back{width:38px;height:38px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;flex:none;color:var(--ink)}
+.lead{font-size:16px;line-height:1.45;color:var(--muted);margin:0 0 16px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:14px}
+.card-head{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bus);color:var(--bus-ink);font-weight:700;font-size:17px}
+.card-head.orange{background:var(--orange);color:#111}
+.card-head.van{background:var(--head-van);color:var(--head-van-ink)}
+.card-head.ride{background:var(--head-ride);color:var(--head-ride-ink)}
+.card-head.wait{background:var(--head-wait);color:var(--head-wait-ink)}
+.card-head .right{margin-left:auto;font-size:13px;font-weight:600;display:flex;align-items:center;gap:5px}
+.alert-body{padding:14px 16px}
+.alert-body .big{font-size:20px;font-weight:700;margin:0 0 4px}
+.alert-body .sub{font-size:15px;color:var(--muted);margin:0}
+
+.choices{display:grid;gap:10px;margin-bottom:8px}
+.choice{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.choice:active{transform:scale(.99)}
+.choice .t{display:block;font-size:18px;font-weight:700}
+.choice .s{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.chev{margin-left:auto;opacity:.6;flex:none;color:var(--ink)}
+.pill{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:28px;padding:0 9px;border-radius:6px;background:var(--bus);color:var(--bus-ink);font-weight:800;font-size:15px;flex:none}
+
+.offer{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:12px;padding:0;display:block}
+.offer-main{padding:12px 16px 14px}
+.offer-main .t{font-size:18px;font-weight:700;margin:0 0 6px;line-height:1.3}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tag{font-size:13px;font-weight:600;padding:4px 9px;border-radius:999px}
+.tag.time{background:var(--time-bg);color:var(--time-ink)}
+.tag.lost{background:var(--lost-bg);color:var(--lost-ink)}
+.gets{font-size:14px;color:var(--muted);line-height:1.5}
+.gets b{color:var(--ink);font-weight:600}
+.once{font-size:14px;color:var(--muted);background:var(--soft2);border-radius:10px;padding:10px 12px;margin-bottom:14px;line-height:1.45}
+.leave{width:100%;background:transparent;border:1.5px dashed var(--handle);border-radius:12px;padding:14px;font-size:16px;font-weight:600;color:var(--ink)}
+
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line2);font-size:16px;line-height:1.4}
+.list li:first-child{border-top:0}
+.ico{width:34px;height:34px;border-radius:10px;background:var(--soft);display:grid;place-items:center;flex:none;color:var(--ic-clock)}
+.ic-cup{color:var(--ic-cup)} .ic-card{color:var(--ic-card)} .ic-tag{color:var(--ic-tag)} .ic-warm{color:var(--ic-warm)} .ic-ride{color:var(--ic-ride)} .ic-seat{color:var(--ic-seat)}
+.k{display:block;font-weight:700}
+.d{display:block;color:var(--muted);font-size:14px;margin-top:2px;line-height:1.4}
+.primary{width:100%;height:54px;border-radius:14px;border:0;background:var(--blue);color:#fff;font-size:18px;font-weight:700;margin-top:6px}
+.secondary{width:100%;height:50px;border-radius:14px;border:1px solid var(--handle);background:transparent;color:var(--ink);font-size:16px;font-weight:600;margin-top:10px}
+.done-mark{width:64px;height:64px;border-radius:50%;background:var(--green);display:grid;place-items:center;margin:6px 0 12px}
+.h-locked{font-size:28px;font-weight:800;margin:0 0 6px}
+.section{font-size:15px;font-weight:700;margin:22px 0 10px}
+.wallet{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.wallet .row{display:flex;gap:12px;align-items:flex-start}
+.seg{display:flex;gap:8px;margin-top:12px}
+.seg button{flex:1;height:40px;border-radius:10px;border:1px solid var(--handle);background:transparent;font-size:15px;font-weight:600;color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--seg-on);color:var(--seg-on-ink);border-color:var(--seg-on)}
+.status-line{font-size:13px;color:var(--time-ink);margin-top:8px}
+.note{font-size:13px;color:var(--faint);line-height:1.45;margin-top:16px}
+.timeline{display:flex;align-items:center;gap:10px;background:var(--note-bg);color:var(--note-ink);border-radius:12px;padding:12px 14px;font-size:15px;margin:8px 0 4px}
+
+/* tab bar, now with Heads Up */
+.tabs{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));width:calc(100% - 36px);max-width:354px;height:68px;border-radius:34px;background:var(--tabbar);border:1px solid var(--line);display:flex;align-items:center;justify-content:space-around;z-index:5;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:0 6px}
+.tab{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--ink);padding:8px 12px;border-radius:26px;min-width:70px}
+.tab.on{background:var(--tab-on);color:var(--blue)}
+.tab .dot{position:absolute;top:6px;right:18px;width:9px;height:9px;border-radius:50%;background:var(--orange);border:2px solid var(--tabbar)}
+
+/* lock screen, keeps its own wallpaper in both modes */
+.overlay.lock{background:linear-gradient(180deg,#22325A 0%,#141B2E 55%,#0B0F1A 100%);color:#fff;text-align:center;padding-top:64px}
+.lock-time{font-size:86px;font-weight:700;letter-spacing:-.03em;line-height:1;margin-top:8px}
+.lock-date{font-size:19px;font-weight:600;color:#DDE3EE;margin:6px 0 34px}
+.lnotif{display:flex;gap:12px;width:100%;text-align:left;background:rgba(235,238,245,.18);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.18);border-radius:22px;padding:13px 14px;color:#fff;animation:drop .55s cubic-bezier(.2,.8,.2,1) both}
+.lnotif[hidden]{display:none}
+.lnotif .top{display:flex;justify-content:space-between;font-size:13px;color:#DDE3EE;margin-bottom:2px}
+.lnotif .t{display:block;font-size:15px;font-weight:700;margin-bottom:2px}
+.lnotif .b{display:block;font-size:14px;line-height:1.35;color:#F0F3F8}
+.app-ico{width:40px;height:40px;border-radius:10px;background:#000;border:1px solid #4A5058;display:grid;place-items:center;flex:none;font-weight:800;font-size:13px;color:#FFC72C}
+.verified{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#8FE0B5;margin-top:5px;font-weight:600}
+.lactions{display:grid;gap:8px;margin-top:8px;animation:drop .35s ease both}
+.lactions[hidden]{display:none}
+.lactions button{height:50px;border-radius:16px;border:0;background:rgba(235,238,245,.22);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#fff;font-size:16px;font-weight:600}
+.lactions button.main{background:#fff;color:#0B0F1A}
+.overlay .lock-hint{font-size:14px;color:#C9D2E3;margin:16px 0 0}
+.overlay .lock-foot{margin-top:auto;font-size:13px;color:#8F9AB0;padding-top:24px;margin-bottom:0}
+@keyframes drop{from{transform:translateY(-18px);opacity:0}to{transform:none;opacity:1}}
+
+.overlay{position:absolute;inset:0;z-index:20;background:var(--overlay);color:var(--ink);display:flex;flex-direction:column;padding:70px 26px 30px;overflow-y:auto}
+@media (max-width:760px){ .overlay{padding-top:36px} }
+.overlay[hidden]{display:none}
+.badge{align-self:flex-start;font-size:13px;font-weight:600;color:var(--lost-ink);border:1px solid var(--ticket-line);border-radius:999px;padding:5px 11px;margin-bottom:26px}
+.overlay h1{font-size:34px;line-height:1.1;font-weight:800;margin:0 0 14px;letter-spacing:-.02em}
+.overlay p{font-size:17px;line-height:1.5;color:var(--muted);margin:0 0 14px}
+.scene{background:var(--scene);border-radius:16px;padding:16px;margin:10px 0 24px;display:flex;gap:14px;align-items:center}
+.scene .line{width:12px;align-self:stretch;border-radius:6px;background:var(--orange);flex:none}
+.overlay .scene p{margin:0;font-size:16px;color:var(--ink)}
+.spacer{flex:1}
+.path{list-style:none;padding:0;margin:6px 0 20px}
+.path li{display:flex;gap:12px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line2);font-size:16px}
+.path li span:first-child{color:var(--faint);font-size:14px;width:86px;flex:none}
+.ask{background:var(--note-bg);color:var(--note-ink);border-radius:14px;padding:14px 16px;font-size:16px;line-height:1.45;margin-bottom:18px}
+
+/* voucher modal */
+.modal{position:absolute;inset:0;z-index:30;background:var(--scrim);display:flex;align-items:flex-end}
+.modal[hidden]{display:none}
+.modal-card{width:100%;background:var(--modal);color:var(--ink);border-radius:28px 28px 0 0;padding:0 22px calc(26px + env(safe-area-inset-bottom,0px));text-align:center;animation:rise .45s cubic-bezier(.2,.8,.2,1) both;max-height:94%;overflow-y:auto}
+@keyframes rise{from{transform:translateY(100%)}to{transform:none}}
+.burst{position:relative;height:190px;margin:0 -22px}
+.burst svg{position:absolute;inset:0;width:100%;height:100%}
+.rays{transform-origin:195px 105px;animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero{position:absolute;left:50%;top:105px;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;background:var(--bus);display:grid;place-items:center;box-shadow:0 0 0 8px rgba(255,199,44,.25);animation:pop .6s cubic-bezier(.2,1.6,.4,1) .15s both;color:#111}
+@keyframes pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+.conf{animation:fly 1.1s cubic-bezier(.15,.7,.3,1) both}
+@keyframes fly{from{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}35%{opacity:1}to{transform:none;opacity:1}}
+.modal h3{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:0 0 6px}
+.modal .sub{font-size:16px;line-height:1.45;color:var(--muted);margin:0 auto 16px;max-width:300px}
+.ticket{position:relative;background:var(--ticket);border:1.5px dashed var(--ticket-line);border-radius:16px;padding:16px;margin:0 0 14px;text-align:left}
+.ticket .row1{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ticket .what{font-size:18px;font-weight:800}
+.ticket .where{font-size:14px;color:var(--muted);margin-top:2px}
+.ticket .code{font-size:22px;font-weight:800;letter-spacing:.06em;white-space:nowrap}
+.barcode{display:block;width:100%;height:54px;margin-top:12px;color:var(--ink)}
+.timer{font-size:14px;font-weight:500;color:var(--muted);line-height:1.45;margin:0 auto 14px;max-width:300px}
+.counter{display:flex;gap:10px;align-items:center;justify-content:center;background:var(--note-bg);color:var(--note-ink);border-radius:12px;padding:11px 14px;font-size:15px;font-weight:600;margin-bottom:12px}
+
+@media (prefers-reduced-motion: reduce){
+  .sheet,.train-dot{transition:none}
+  .lnotif,.lactions,.modal-card,.hero,.conf{animation:none}
+  .rays{animation:none}
+}
+</style>
+</head>
+<body>
+
+<div class="aside">
+  <h1>Heads Up, inside MBTA Go</h1>
+  <p>A clickable concept prototype for ARTG 5600. Scan the QR code to try it on your own phone, or tap through it here.</p>
+  <p>A push notification reaches you on the train. Open it to tell the service where you’re going and choose one option, or brush it off.</p>
+</div>
+
+<div class="phone" id="phone">
+  <div class="status" aria-hidden="true"><span id="clock">5:42</span><span class="icons">
+    <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+    <span class="batt">84</span></span></div>
+
+  <div class="map" aria-hidden="true">
+    <svg viewBox="0 0 390 520" preserveAspectRatio="xMidYMid slice">
+      <rect width="390" height="520" fill="var(--map)"/>
+      <path d="M-20 70 C60 60 90 140 40 220 C10 270 -10 300 -20 320 Z" fill="var(--park)"/>
+      <path d="M300 300 C340 280 410 300 410 360 L410 420 C360 430 320 400 300 360 Z" fill="var(--park)"/>
+      <g stroke="var(--street)" stroke-width="7" fill="none" stroke-linecap="round">
+        <path d="M0 160 L390 120"/><path d="M0 300 L390 270"/><path d="M60 0 L120 520"/>
+        <path d="M250 0 L280 520"/><path d="M0 410 L390 440"/><path d="M180 270 C200 330 240 360 320 380"/>
+      </g>
+      <g stroke="var(--street2)" stroke-width="3" fill="none"><path d="M0 220 L390 200"/><path d="M140 0 L170 520"/><path d="M330 0 L350 520"/><path d="M0 360 L390 350"/></g>
+      <path d="M200 -20 C205 80 210 160 214 240 C218 300 222 360 226 470" stroke="var(--orange)" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <g transform="translate(226 440)"><circle r="13" fill="var(--card)" stroke="var(--orange)" stroke-width="4"/><circle r="4" fill="var(--ink)"/></g>
+      <text x="246" y="446" font-size="13" font-weight="600">Forest Hills</text>
+      <g class="train-dot" id="train"><circle cx="207" cy="130" r="11" fill="var(--blue)" stroke="#fff" stroke-width="3"/></g>
+      <text id="trainLabel" x="226" y="134" font-size="12" font-weight="700">You, on the Orange Line</text>
+    </svg>
+  </div>
+  <div class="search" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Stops</div>
+  <div class="locate" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M21 3L3 10.5l7.5 2.5L13 21z"/></svg></div>
+
+  <section class="sheet" id="sheet" aria-live="polite">
+    <div class="handle" aria-hidden="true"></div>
+    <div class="sheet-body" id="body"></div>
+  </section>
+
+  <nav class="tabs" aria-label="App sections (illustrative)">
+    <span class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.7-4.9 4.5 1.4 6.5L12 16.9 6 20.2l1.4-6.5-4.9-4.5 6.6-.7z"/></svg>Favorites</span>
+    <span class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6.5a2.5 2.5 0 010 5z"/></svg>Nearby</span>
+    <span class="tab on" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5a6 6 0 00-6 6v3.6L4.3 15a1 1 0 00.9 1.5h13.6a1 1 0 00.9-1.5L18 12.1V8.5a6 6 0 00-6-6zM9.5 18a2.5 2.5 0 005 0z"/></svg>Heads Up<span class="dot" id="tabDot"></span></span>
+    <span class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg>More</span>
+  </nav>
+
+  <div class="overlay" id="intro">
+    <span class="badge">Concept prototype, not an official MBTA feature</span>
+    <h1>Heads Up</h1>
+    <p>When your bus changes, the service tells you early with a push notification, asks what you need, and offers real options once. You choose, or you leave it.</p>
+    <div class="scene"><span class="line" aria-hidden="true"></span><p>It’s 5:42 PM. You’re on an Orange Line train heading to Forest Hills, where you usually catch a bus home.</p></div>
+    <div class="spacer"></div>
+    <button class="primary" id="start" type="button">Start the ride</button>
+    <p class="note">Nothing you tap is saved or sent anywhere. Times, routes and partners are illustrative.</p>
+  </div>
+
+  <div class="overlay lock" id="lock" hidden>
+    <div class="lock-time">5:42</div>
+    <div class="lock-date">Wednesday, December 16</div>
+    <button class="lnotif" id="lnotif" type="button" aria-expanded="false" aria-controls="lactions">
+      <span class="app-ico" aria-hidden="true">Go</span>
+      <span style="flex:1;min-width:0">
+        <span class="top"><span>MBTA Go</span><span>now</span></span>
+        <span class="t">Heads Up: your usual bus 32 has changed today</span>
+        <span class="b">Lower busway at Forest Hills is closed for emergency roadwork, about 45 min. Plan your connection before you arrive.</span>
+        <span class="verified"><svg width="13" height="13" viewBox="0 0 24 24" fill="#8FE0B5"><path d="M12 2l2.4 2.1 3.2-.3.9 3.1 2.8 1.6-1 3 1 3-2.8 1.6-.9 3.1-3.2-.3L12 22l-2.4-2.1-3.2.3-.9-3.1L2.7 15.5l1-3-1-3 2.8-1.6.9-3.1 3.2.3z"/><path d="M8 12.5l2.6 2.5L16 9.5" stroke="#16191D" stroke-width="2.2" fill="none"/></svg>Official MBTA alert</span>
+      </span>
+    </button>
+    <div class="lactions" id="lactions" hidden>
+      <button class="main" id="plan" type="button">Plan my connection</button>
+      <button id="notnow" type="button">Not now</button>
+    </div>
+    <button class="lnotif" id="credit" type="button" hidden>
+      <span class="app-ico" aria-hidden="true">Go</span>
+      <span style="flex:1;min-width:0">
+        <span class="top"><span>MBTA Go</span><span>now</span></span>
+        <span class="t">Ride credit added to your Charlie card</span>
+        <span class="b">You tapped in on the Orange Line toward Forest Hills, so we know the busway closure delayed you. Nothing was held, and the credit lands anyway.</span>
+      </span>
+    </button>
+    <p class="lock-hint" id="lockHint">Your phone is in your pocket. Tap the notification.</p>
+    <p class="lock-foot">Concept prototype, not an official MBTA feature</p>
+  </div>
+
+  <div class="overlay" id="end" hidden>
+    <span class="badge">Concept prototype, not an official MBTA feature</span>
+    <h1>That’s Heads Up</h1>
+    <ul class="path" id="pathList"></ul>
+    <div class="ask">Ask the person next to you what they chose, and why.</div>
+    <p id="endNote"></p>
+    <div class="spacer"></div>
+    <button class="primary" id="again" type="button">Try a different path</button>
+  </div>
+
+  <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="modal-card" id="modalCard"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ARRIVE = '5:47';
+  const DEST = {
+    cleary:  { name:'Cleary Square', area:'Hyde Park', route:'32', usual:true },
+    mattapan:{ name:'Mattapan', area:'Mattapan Square', route:'31' },
+    ashmont: { name:'Ashmont', area:'Dorchester', route:'21' }
+  };
+  const I = {
+    bus:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h12a3 3 0 013 3v11a2 2 0 01-1 1.7V20a1 1 0 01-1 1h-1.5a1 1 0 01-1-1v-1.5h-9V20a1 1 0 01-1 1H5a1 1 0 01-1-1v-2.3A2 2 0 013 16V5a3 3 0 013-3zm0 3v6h12V5zm1.5 9a1.5 1.5 0 100 3 1.5 1.5 0 000-3zm9 0a1.5 1.5 0 100 3 1.5 1.5 0 000-3z"/></svg>',
+    van:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h11l4 4h3v6a1 1 0 01-1 1h-1.2a2.5 2.5 0 01-4.6 0H9.8a2.5 2.5 0 01-4.6 0H4a1 1 0 01-1-1zm2 2v3h4V8zm6 0v3h5l-3-3z"/></svg>',
+    car:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M5 11l1.6-4.2A2 2 0 018.5 5.5h7a2 2 0 011.9 1.3L19 11a2 2 0 012 2v4a1 1 0 01-1 1h-1a2 2 0 01-4 0H9a2 2 0 01-4 0H4a1 1 0 01-1-1v-4a2 2 0 012-2zm2.2 0h9.6l-1.2-3.3a.5.5 0 00-.5-.3H8.9a.5.5 0 00-.5.3z"/></svg>',
+    clock:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    cup:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h12v5a5 5 0 01-5 5H9a5 5 0 01-5-5zM16 10h1.5a2.5 2.5 0 010 5H16M7 3c0 1.5 1 1.5 1 3M11 3c0 1.5 1 1.5 1 3"/></svg>',
+    card:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/></svg>',
+    tag:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>',
+    warm:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg>',
+    ride:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14M6 17l1.5-6h9L18 17M9 7h6"/></svg>',
+    seat:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4v8h9l2 8M7 12l-2 8"/></svg>',
+    chev:'<svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 2l6 6-6 6"/></svg>',
+    back:'<svg width="12" height="18" viewBox="0 0 12 18" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 2L2 9l7 7"/></svg>',
+    check:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    bigCup:'<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9h12v5a5 5 0 01-5 5H9a5 5 0 01-5-5zM16 10h1.5a2.5 2.5 0 010 5H16M7 3c0 1.5 1 1.5 1 3M11 3c0 1.5 1 1.5 1 3"/></svg>',
+    bigTag:'<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>'
+  };
+  const C = {
+    credit:{ ico:'card', k:'Ride credit on your Charlie card', d:'Lands automatically, because this change cost you time.' },
+    freeTrip:{ ico:'card', k:'This trip is free', d:'Your fare for the connection is covered.' },
+    coffee:{ ico:'cup', k:'Coffee voucher', d:'At a partnered café in Forest Hills station. Use it now or save it for later.', voucher:true,
+      modal:{ big:'bigCup', title:'This coffee’s on us', sub:'Thanks for rolling with the change. Show this at the counter of the partnered café in Forest Hills station.', what:'1 free coffee, any size', where:'Partnered café, Forest Hills station' } },
+    discount:{ ico:'tag', k:'10% off at a nearby partner business', d:'Bakeries and shops near the station, valid this week.', voucher:true,
+      modal:{ big:'bigTag', title:'10% off, on us', sub:'Show this at the counter of any partner shop near Forest Hills station.', what:'10% off your purchase', where:'Partner businesses near the station' } },
+    warm:{ ico:'warm', k:'A warm place to wait', d:'Heated waiting area by the upper busway.' },
+    seat:{ ico:'seat', k:'A guaranteed seat', d:'Reserved for you on the van.' },
+    rideVoucher:{ ico:'ride', k:'Rideshare voucher', d:'With a partner rideshare service, covering the last stretch home.' }
+  };
+
+  function options(dest, urgency){
+    const d = DEST[dest], r = d.route;
+    const held = { id:'held', kind:'bus', head:'Bus '+r, title:'Bus '+r+' from a temporary stop on the upper busway', leaves:'5:51', lost:5, gets:['credit','coffee'],
+      locked:'Bus '+r+' will wait up to 1 minute for you. Head up the stairs to the temporary stop, berth 4.' };
+    const van = { id:'van', kind:'van', head:'Shared van', title:'Shared van with 2 other riders heading to '+d.name, leaves:'5:56', lost:9, gets:['freeTrip','seat','credit'],
+      locked:'Your seat is booked. The van waits at the Washington St entrance with the Heads Up sign.' };
+    const wait = { id:'wait', kind:'wait', head:'Next regular bus', title:'Wait for the next regular bus '+r, leaves:'6:24', lost:37, gets:['credit','coffee','discount','warm'],
+      locked:'Bus '+r+' leaves at 6:24 from the temporary stop, berth 4. You’ll get a reminder 5 minutes before.' };
+    const ride = { id:'ride', kind:'ride', head:'Last-mile ride', title:'Partner rideshare to your stop in '+d.name, leaves:'5:50', lost:3, gets:['rideVoucher','credit'],
+      locked:'Your ride is requested for pickup at 5:50, Washington St entrance. The voucher covers it.' };
+    return urgency === 'now' ? [held, ride, van] : [held, van, wait];
+  }
+
+  const S = { step:'intro', dest:null, urgency:null, opt:null, left:false, dismissed:false, vouchers:{} };
+  const $ = id => document.getElementById(id);
+  const body = $('body'), sheet = $('sheet'), lock = $('lock'), lnotif = $('lnotif'), lactions = $('lactions'),
+        credit = $('credit'), lockHint = $('lockHint'), clock = $('clock'), train = $('train'), trainLabel = $('trainLabel'),
+        modal = $('modal'), modalCard = $('modalCard');
+  let timerId = null, lastFocus = null;
+
+  function setSheet(size){ sheet.classList.remove('tall','full'); if(size) sheet.classList.add(size); body.scrollTop = 0; }
+  function moveTrain(p){
+    const y = 130 + p*270;
+    train.setAttribute('transform','translate('+(p*16)+' '+(y-130)+')');
+    trainLabel.setAttribute('y', y+4); trainLabel.setAttribute('x', 226 + p*14);
+  }
+  const lostTag = m => m <= 5 ? 'About '+m+' min later than usual' : 'About '+m+' min later';
+  function alertCard(compact){
+    return '<div class="card"><div class="card-head orange">'+I.bus+'<span>Heads Up</span><span class="right">Official MBTA alert</span></div>'+
+      '<div class="alert-body"><p class="big">Lower busway closed</p><p class="sub">Emergency roadwork, about 45 min.'+(compact?'':' Buses 31, 32 and 21 board from a temporary stop on the upper busway.')+'</p></div></div>';
+  }
+  const titleRow = (t, back) => '<div class="sheet-title">'+(back?'<button class="back" type="button" data-go="'+back+'" aria-label="Back">'+I.back+'</button>':'')+'<h2>'+t+'</h2></div>';
+  const icoSpan = key => '<span class="ico ic-'+key+'">'+I[key]+'</span>';
+  const item = g => '<span class="row" style="display:flex;gap:12px;align-items:flex-start">'+icoSpan(C[g].ico)+'<span><span class="k">'+C[g].k+'</span><span class="d">'+C[g].d+'</span></span></span>';
+
+  function render(){
+    const st = S.step;
+    if(st === 'dest'){
+      setSheet('tall'); moveTrain(0.4); clock.textContent='5:43';
+      body.innerHTML = alertCard(false) + titleRow('Where are you heading?','lock') +
+        '<p class="lead">Tell us your stop and we’ll show what still works from Forest Hills.</p><div class="choices">'+
+        Object.entries(DEST).map(([k,d])=>'<button class="choice" type="button" data-dest="'+k+'"><span class="pill">'+d.route+'</span><span><span class="t">'+d.name+'</span><span class="s">'+d.area+(d.usual?', your usual trip':'')+'</span></span><span class="chev">'+I.chev+'</span></button>').join('')+'</div>';
+    }
+    else if(st === 'urgency'){
+      setSheet('tall'); moveTrain(0.5); clock.textContent='5:43';
+      body.innerHTML = alertCard(true) + titleRow('How urgent is it?','dest') +
+        '<p class="lead">Going to '+DEST[S.dest].name+'. This helps us offer the right options.</p><div class="choices">'+
+        '<button class="choice" type="button" data-urg="now">'+icoSpan('clock')+'<span><span class="t">I need to get there now</span><span class="s">An appointment, pickup or shift</span></span><span class="chev">'+I.chev+'</span></button>'+
+        '<button class="choice" type="button" data-urg="wait">'+icoSpan('seat')+'<span><span class="t">I can wait a bit</span><span class="s">No fixed time to be there</span></span><span class="chev">'+I.chev+'</span></button></div>';
+    }
+    else if(st === 'offer'){
+      setSheet('full'); moveTrain(0.62); clock.textContent='5:44';
+      const ops = options(S.dest, S.urgency);
+      body.innerHTML = titleRow('Your options','urgency') +
+        '<div class="once">Shown once, for '+DEST[S.dest].name+'. Your train reaches Forest Hills at '+ARRIVE+'. Pick one to lock it in, or leave it.</div>'+
+        ops.map(o=>'<button class="offer" type="button" data-opt="'+o.id+'"><div class="card-head '+(o.kind==='bus'?'':o.kind)+'">'+(o.kind==='bus'?I.bus:o.kind==='van'?I.van:o.kind==='ride'?I.car:I.clock)+'<span>'+o.head+'</span><span class="right">'+I.chev+'</span></div>'+
+          '<div class="offer-main"><p class="t">'+o.title+'</p><div class="meta"><span class="tag time">Leaves '+o.leaves+'</span><span class="tag lost">'+lostTag(o.lost)+'</span></div>'+
+          '<div class="gets"><b>You get back:</b> '+o.gets.map(g=>C[g].k.replace(' on your Charlie card','')).join(', ')+'</div></div></button>').join('')+
+        '<button class="leave" type="button" data-leave="1">No thanks, I’ll make my own way</button>';
+    }
+    else if(st === 'detail'){
+      setSheet('full'); clock.textContent='5:44';
+      const o = S.opt;
+      body.innerHTML = titleRow(o.head,'offer') +
+        '<div class="card"><div class="offer-main" style="padding-top:14px"><p class="t">'+o.title+'</p><div class="meta" style="margin-bottom:0"><span class="tag time">Leaves '+o.leaves+'</span><span class="tag lost">'+lostTag(o.lost)+'</span></div></div></div>'+
+        '<div class="section">What you get back</div><ul class="list">'+o.gets.map(g=>'<li>'+item(g)+'</li>').join('')+'</ul>'+
+        '<p class="note">The more time a change costs you, the more you get back. Committing lets the service hold or book this for you, and only for riders who said yes.</p>'+
+        '<button class="primary" type="button" data-commit="1">Lock it in</button><button class="secondary" type="button" data-go="offer">Back to options</button>';
+    }
+    else if(st === 'locked'){
+      setSheet('full'); moveTrain(0.8); clock.textContent='5:45';
+      const o = S.opt, vouchers = o.gets.filter(g=>C[g].voucher), others = o.gets.filter(g=>!C[g].voucher);
+      body.innerHTML = '<div class="done-mark">'+I.check+'</div><h2 class="h-locked">Locked in</h2><p class="lead" style="margin-bottom:8px">'+o.locked+'</p>'+
+        '<div class="timeline">'+I.clock+'<span>Your train arrives '+ARRIVE+'. '+(o.id==='wait'?'Your bus':'Your '+o.head.toLowerCase())+' leaves '+o.leaves+'.</span></div>'+
+        '<div class="section">Added for you</div>'+ others.map(g=>'<div class="wallet">'+item(g)+'</div>').join('')+
+        (vouchers.length?'<div class="section">Partner perks</div>':'')+
+        vouchers.map(g=>{ const v = S.vouchers[g];
+          return '<div class="wallet">'+item(g)+'<div class="seg" role="group" aria-label="'+C[g].k+'"><button type="button" data-v="'+g+'" data-val="now" aria-pressed="'+(v==='now')+'">Use now</button><button type="button" data-v="'+g+'" data-val="save" aria-pressed="'+(v==='save')+'">Save for later</button></div>'+
+          (v?'<div class="status-line">'+(v==='now'?'Shown at the counter. Tap “Use now” to open it again.':'Saved to your Heads Up wallet, valid for 30 days.')+'</div>':'')+'</div>'; }).join('')+
+        '<p class="note">Partners shown are examples of the kinds of businesses that could take part.</p><button class="primary" type="button" data-finish="1">Finish</button>';
+    }
+    else if(st === 'left'){
+      setSheet('tall'); moveTrain(0.8); clock.textContent='5:45';
+      body.innerHTML = titleRow('Nothing held for you','offer') +
+        '<p class="lead">That’s fine. No bus is held and no seat is booked, so nothing is wasted.</p>'+
+        '<div class="wallet"><span class="row" style="display:flex;gap:12px">'+icoSpan('card')+'<span><span class="k">Ride credit on your Charlie card</span><span class="d">You tapped in on the Orange Line toward Forest Hills, so we know this change delayed you. The credit lands anyway.</span></span></span></div>'+
+        '<p class="note">Live times for buses 31, 32 and 21 are still in Nearby Transit.</p><button class="primary" type="button" data-finish="1">Finish</button>';
+    }
+  }
+
+  /* ---------- voucher modal ---------- */
+  function burstSVG(){
+    const cols = ['#FFC72C','#ED8B00','#3E9BFF','#3FB27F','#E85D9A','#80276C'];
+    let rays = '', conf = '';
+    for(let i=0;i<16;i++){ const a = i*22.5; rays += '<path d="M195 105 L'+(195+Math.cos((a-4)*Math.PI/180)*260)+' '+(105+Math.sin((a-4)*Math.PI/180)*260)+' L'+(195+Math.cos((a+4)*Math.PI/180)*260)+' '+(105+Math.sin((a+4)*Math.PI/180)*260)+'Z" fill="#FFC72C" opacity=".14"/>'; }
+    for(let i=0;i<26;i++){
+      const a = (i/26)*Math.PI*2 + (i%3)*.2, dist = 85 + (i*37)%70, x = 195 + Math.cos(a)*dist, y = 105 + Math.sin(a)*dist*.62;
+      const c = cols[i%cols.length], rot = (i*47)%180, delay = (i%7)*0.04;
+      const shape = i%3===0 ? '<circle r="4" fill="'+c+'"/>' : i%3===1 ? '<rect x="-5" y="-2" width="10" height="4" rx="1" fill="'+c+'" transform="rotate('+rot+')"/>' : '<path d="M0 -6 L1.8 -1.8 6 0 1.8 1.8 0 6 -1.8 1.8 -6 0 -1.8 -1.8Z" fill="'+c+'"/>';
+      conf += '<g transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')"><g class="conf" style="animation-delay:'+delay+'s;--dx:'+(195-x).toFixed(1)+'px;--dy:'+(105-y).toFixed(1)+'px">'+shape+'</g></g>';
+    }
+    return '<svg viewBox="0 0 390 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="rays">'+rays+'</g>'+conf+'</svg>';
+  }
+  function barcode(seed){
+    let x = 0, bars = '', n = seed;
+    while(x < 300){ n = (n*9301 + 49297) % 233280; const w = 1 + (n % 4); if((n>>3)%2) bars += '<rect x="'+x+'" y="0" width="'+w+'" height="54"/>'; x += w + 1; }
+    return '<svg class="barcode" viewBox="0 0 300 54" preserveAspectRatio="none" aria-hidden="true"><g fill="currentColor">'+bars+'</g></svg>';
+  }
+  function openVoucher(g){
+    const m = C[g].modal, code = 'HU-' + (g==='coffee' ? '4729' : '8150');
+    modalCard.innerHTML = '<div class="burst">'+burstSVG()+'<div class="hero">'+I[m.big]+'</div></div>'+
+      '<h3 id="mTitle">'+m.title+'</h3><p class="sub">'+m.sub+'</p>'+
+      '<div class="ticket"><div class="row1"><div><div class="what">'+m.what+'</div><div class="where">'+m.where+'</div></div><div class="code">'+code+'</div></div>'+barcode(g==='coffee'?17:41)+'</div>'+
+      '<div class="timer">No rush. If you don’t use it now, it stays in your Heads Up wallet for 30 days.</div>'+
+      '<div class="counter">'+I.cup.replace('width="18" height="18"','width="20" height="20"')+'<span>Show this screen at the counter</span></div>'+
+      '<button class="primary" type="button" id="mDone">Done</button>';
+    if(g!=='coffee') modalCard.querySelector('.counter').innerHTML = I.tag.replace('width="18" height="18"','width="20" height="20"')+'<span>Show this screen at the counter</span>';
+    if(reduce) modalCard.querySelectorAll('.conf').forEach(el=>el.style.animation='none');
+    lastFocus = document.activeElement;
+    modal.hidden = false; $('mDone').focus();
+    $('mDone').addEventListener('click', closeVoucher);
+  }
+  function closeVoucher(){
+    clearInterval(timerId); modal.hidden = true; modalCard.innerHTML = '';
+    const y = body.scrollTop; render(); body.scrollTop = y;
+    if(lastFocus && document.contains(lastFocus)) lastFocus.focus();
+  }
+  modal.addEventListener('click', e=>{ if(e.target === modal) closeVoucher(); });
+  document.addEventListener('keydown', e=>{ if(e.key === 'Escape' && !modal.hidden) closeVoucher(); });
+
+  /* ---------- end + lock ---------- */
+  function showEnd(){
+    let rows, note;
+    if(S.dismissed){
+      rows = [['The alert','Dismissed with “Not now”'],['You chose','Made my own way, without opening the app'],['You got back','Ride credit, added automatically']];
+      note = 'Nothing was held or booked for you, so no resources were wasted. You were still delayed, so the credit found you anyway.';
+    } else {
+      const choice = S.left ? 'Left it, made my own way' : S.opt.head+', leaves '+S.opt.leaves;
+      const back = S.left ? 'Ride credit' : S.opt.gets.map(g=>{ const b = C[g].k.replace(' on your Charlie card',''); return S.vouchers[g]==='save' ? b+' (saved)' : S.vouchers[g]==='now' ? b+' (used)' : b; }).join(', ');
+      rows = [['Going to', DEST[S.dest].name], ['Urgency', S.urgency==='now'?'Need to be there now':'Can wait'], ['You chose', choice], ['You got back', back]];
+      note = 'The service told you early, you said what you needed, and it spent its resources only on the choice you committed to.';
+    }
+    $('pathList').innerHTML = rows.map(r=>'<li><span>'+r[0]+'</span><span>'+r[1]+'</span></li>').join('');
+    $('endNote').textContent = note;
+    $('end').hidden = false; $('again').focus();
+  }
+  function showLock(){
+    lock.hidden = false; lnotif.hidden = false; credit.hidden = true; lactions.hidden = true;
+    lnotif.setAttribute('aria-expanded','false');
+    lockHint.textContent = 'Your phone is in your pocket. Tap the notification.';
+    setSheet(null); moveTrain(0.3); body.innerHTML = '';
+    lnotif.focus();
+  }
+  function go(step){
+    if(step === 'lock'){ showLock(); return; }
+    lock.hidden = true; S.step = step; render();
+  }
+
+  $('start').addEventListener('click', ()=>{ $('intro').hidden = true; showLock(); });
+  lnotif.addEventListener('click', ()=>{
+    const open = lactions.hidden;
+    lactions.hidden = !open; lnotif.setAttribute('aria-expanded', String(open));
+    lockHint.textContent = open ? 'Open the plan, or brush it off.' : 'Your phone is in your pocket. Tap the notification.';
+  });
+  $('plan').addEventListener('click', ()=>{ S.dismissed = false; go('dest'); });
+  $('notnow').addEventListener('click', ()=>{
+    lnotif.hidden = true; lactions.hidden = true; credit.hidden = false;
+    lockHint.textContent = 'A few minutes later, another notification. Tap it to finish.';
+    credit.focus();
+  });
+  credit.addEventListener('click', ()=>{ S.dismissed = true; S.left = true; showEnd(); });
+  $('again').addEventListener('click', ()=>{
+    Object.assign(S, {dest:null, urgency:null, opt:null, left:false, dismissed:false, vouchers:{}});
+    $('end').hidden = true; showLock();
+  });
+
+  body.addEventListener('click', e=>{
+    const b = e.target.closest('button'); if(!b) return;
+    if(b.dataset.go){ go(b.dataset.go); return; }
+    if(b.dataset.dest){ S.dest = b.dataset.dest; go('urgency'); return; }
+    if(b.dataset.urg){ S.urgency = b.dataset.urg; go('offer'); return; }
+    if(b.dataset.opt){ S.opt = options(S.dest, S.urgency).find(o=>o.id===b.dataset.opt); S.left=false; S.vouchers={}; go('detail'); return; }
+    if(b.dataset.leave){ S.left = true; S.opt = null; go('left'); return; }
+    if(b.dataset.commit){ go('locked'); return; }
+    if(b.dataset.v){
+      S.vouchers[b.dataset.v] = b.dataset.val;
+      if(b.dataset.val === 'now'){ openVoucher(b.dataset.v); return; }
+      const y = body.scrollTop; render(); body.scrollTop = y; return;
+    }
+    if(b.dataset.finish){ showEnd(); return; }
+  });
+})();
+</script>
+</body>
+</html>
